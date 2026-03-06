@@ -26,7 +26,6 @@ body{
   min-height:100vh;display:flex;flex-direction:column;
   align-items:center;overflow-x:hidden;
 }
-
 /* ── HEADER ── */
 header{
   width:100%;padding:16px 24px;
@@ -282,7 +281,6 @@ footer{
 </style>
 </head>
 <body>
-
 <!-- ── HEADER ── -->
 <header>
   <a class="header-logo" href="#">sotto<span>.</span></a>
@@ -326,6 +324,7 @@ footer{
       <div class="step-arr">→</div>
       <div class="step-pill"><span class="num" style="background:#F0FFF4;color:#60A080">✦</span>あなたの色</div>
     </div>
+    <p style="font-size:.75rem;color:var(--mid);letter-spacing:.05em;margin-bottom:28px;">性別・年齢を問わず、どなたでも受けていただけます。</p>
     <button class="start-btn" onclick="show('therapy')">診断スタート</button>
   </div>
 
@@ -339,7 +338,7 @@ footer{
     <button class="back-btn" style="margin-top:24px" onclick="show('top')">トップに戻る</button>
   </div>
 
-  <!-- ── STEP 2: QUIZ ── -->
+<!-- ── STEP 2: QUIZ ── -->
   <div class="screen" id="quiz">
     <div class="progress-wrap">
       <div class="p-top">
@@ -369,7 +368,6 @@ footer{
 </footer>
 
 <script>
-
 // ===== 12色 =====
 const therapyColors = [
   {id:'red',      color:'#E05050', name:'赤',     keyword:'情熱・行動力',    plus:'積極的、パワフル',       minus:'短気、怒りっぽい',        scores:{sp:1,su:0,au:1,wi:2}},
@@ -397,14 +395,14 @@ const accentColors=['#E8A0B0','#88AADE','#CC7788','#A090C0','#8888AA','#D0A8B8',
 const questions=[
   {text:"あなたの肌の色は、どちらに近い？",choices:[{main:"ピンク系・赤みがかった肌",scores:{sp:0,su:2,au:0,wi:2}},{main:"イエロー系・黄みがかった肌",scores:{sp:2,su:0,au:2,wi:0}}]},
   {text:"「青い服が似合うね」と言われたことがある？",choices:[{main:"はい、言われたことがある",scores:{sp:0,su:2,au:0,wi:2}},{main:"あまりない・よく分からない",scores:{sp:2,su:0,au:2,wi:0}}]},
-  {text:"つい選ぶ口紅・リップの色は？",choices:[{main:"ローズ・ベリー・赤紫系",scores:{sp:0,su:2,au:0,wi:2}},{main:"オレンジ・テラコッタ・ヌード系",scores:{sp:2,su:0,au:2,wi:0}}]},
+  {text:"似合うと言われた・着ていて心地よい服の色は？",choices:[{main:"ローズ・ワイン・ネイビー系",scores:{sp:0,su:2,au:0,wi:2}},{main:"オレンジ・ブラウン・カーキ系",scores:{sp:2,su:0,au:2,wi:0}}]},
   {text:"オレンジのトップスを着ると、どう感じる？",choices:[{main:"なんか違う…しっくりこない",scores:{sp:0,su:2,au:0,wi:2}},{main:"明るく元気な印象になれる",scores:{sp:2,su:0,au:2,wi:0}}]},
   {text:"クローゼットに多い定番カラーは？",choices:[{main:"グレー・黒・ネイビーが多い",scores:{sp:0,su:1,au:0,wi:3}},{main:"ベージュ・ブラウン・カーキが多い",scores:{sp:1,su:0,au:3,wi:0}}]},
   {text:"自分の顔立ち、どちらに近い？",choices:[{main:"目鼻立ちがやわらかく丸みがある",scores:{sp:2,su:2,au:0,wi:0}},{main:"輪郭やパーツがはっきりしている",scores:{sp:0,su:0,au:1,wi:3}}]},
-  {text:"アイラインをしないで出かけると？",choices:[{main:"目元がぼんやり・存在感が薄れる",scores:{sp:1,su:2,au:0,wi:1}},{main:"目力はしっかりある・あまり変わらない",scores:{sp:0,su:0,au:2,wi:2}}]},
+  {text:"目元・顔全体の印象はどちらに近い？",choices:[{main:"やわらかく、ぼんやりした印象",scores:{sp:1,su:2,au:0,wi:1}},{main:"くっきりと、目力がある印象",scores:{sp:0,su:0,au:2,wi:2}}]},
   {text:"初対面の人に、年齢はどう見られることが多い？",choices:[{main:"実年齢より若く見られることが多い",scores:{sp:2,su:2,au:0,wi:0}},{main:"落ち着いて・大人っぽく見られる",scores:{sp:0,su:0,au:2,wi:2}}]},
   {text:"自分の雰囲気・オーラに近いのは？",choices:[{main:"やわらかい・親しみやすい・ほんわか",scores:{sp:2,su:2,au:1,wi:0}},{main:"落ち着いた・しっかりした・クール",scores:{sp:0,su:0,au:1,wi:3}}]},
-  {text:"ノーメイクで黒っぽいトップスを着ると？",choices:[{main:"顔が色に負けて暗く・重たく見える",scores:{sp:2,su:2,au:1,wi:0}},{main:"目元が引き立ち、顔が映えて見える",scores:{sp:0,su:0,au:0,wi:4}}]},
+  {text:"黒っぽいトップスを着ると？",choices:[{main:"顔が色に負けて暗く・重たく見える",scores:{sp:2,su:2,au:1,wi:0}},{main:"顔が引き立ち、存在感が増して見える",scores:{sp:0,su:0,au:0,wi:4}}]},
 ];
 
 const seasons={
@@ -554,6 +552,7 @@ function goBack(){
     renderQ();
   }
 }
+
 // ===== RESULT =====
 function showResult(){
   const s={spring:0,summer:0,autumn:0,winter:0};
@@ -585,8 +584,7 @@ function showResult(){
         ${season.nameJa}の外見 × ${tc.name}（好きな色）が交わる、<br>あなただけの色です。
       </div>
     </div>
-
-    <div class="r-section">
+   <div class="r-section">
       <div class="r-section-title">外見の診断 — Personal Color</div>
       <div class="r-mini-card" style="margin-bottom:12px;">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
@@ -656,6 +654,10 @@ function showResult(){
           </div>
         </div>
 
+        <!-- 男性も大歓迎の文言 -->
+        <div style="padding:16px 22px 0;text-align:center;">
+          <div style="display:inline-flex;align-items:center;gap:6px;background:#F0F4FF;border-radius:50px;padding:8px 16px;font-size:.75rem;color:#6070A8;letter-spacing:.5px;">✦ 性別・年齢を問わず、どなたでもご来店いただけます</div>
+        </div>
         <!-- メニュー紹介 -->
         <div style="padding:20px 22px;">
           <div style="font-size:.6rem;letter-spacing:4px;color:var(--mid);text-transform:uppercase;margin-bottom:14px;">Menu at sotto.</div>
