@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -6,7 +5,7 @@
 <meta property="og:title" content="パーソナルカラー × カラーセラピー診断 | sotto." />
 <meta property="og:description" content="外見と内面から、あなただけの色を。好きな色を選ぶだけで性格もわかる！約1分の簡単診断。" />
 <meta property="og:type" content="website" />
-<meta property="og:url" content="http://sotto-color.tiiny.site" />
+<meta property="og:url" content="https://sotto-color.github.io/sotto-diagnosis" />
 <meta property="og:image" content="https://i.imgur.com/CJ5nHFx.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -30,9 +29,9 @@ body{
 
 /* ── HEADER ── */
 header{
-  width:100%;padding:18px 28px;
+  width:100%;padding:16px 24px;
   display:flex;justify-content:space-between;align-items:center;
-  border-bottom:1px solid var(--line);background:rgba(250,247,242,.92);
+  border-bottom:1px solid var(--line);background:rgba(250,247,242,.95);
   backdrop-filter:blur(8px);position:sticky;top:0;z-index:100;
 }
 .header-logo{
@@ -41,17 +40,41 @@ header{
   text-decoration:none;
 }
 .header-logo span{color:#C87890}
-.header-sns{display:flex;gap:12px;align-items:center}
-.header-sns a{
-  display:flex;align-items:center;justify-content:center;
-  width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);
-  color:var(--mid);text-decoration:none;font-size:.85rem;
-  transition:all .2s;background:white;
+
+/* ── FLOATING SNS BAR ── */
+.sns-bar{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  z-index:200;
+  display:none;
+  background:rgba(250,247,242,.97);
+  backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  padding:10px 16px 10px;
+  gap:10px;
 }
-.header-sns a:hover{border-color:#C87890;color:#C87890}
+.sns-bar.visible{display:flex;}
+.sns-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 0;border-radius:10px;border:none;
+  font-family:'Noto Sans JP',sans-serif;font-size:.82rem;font-weight:500;
+  letter-spacing:.5px;cursor:pointer;text-decoration:none;
+  transition:transform .2s,opacity .2s;
+}
+.sns-btn:hover{transform:translateY(-2px);opacity:.9}
+.sns-btn.line{background:#06C755;color:white;}
+.sns-btn.insta{
+  background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+  color:white;
+}
+.sns-btn svg{width:18px;height:18px;flex-shrink:0}
 
 /* ── MAIN WRAPPER ── */
-.main-wrap{width:100%;max-width:500px;padding:0 24px;flex:1;display:flex;flex-direction:column;align-items:center}
+.main-wrap{
+  width:100%;max-width:500px;padding:0 24px;
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding-bottom:80px; /* SNSバーの高さ分 */
+}
 
 /* ── SCREENS ── */
 .screen{display:none;width:100%}
@@ -70,7 +93,7 @@ header{
 }
 
 /* ── TOP ── */
-#top{text-align:center;padding:56px 0 72px;position:relative;z-index:1}
+#top{text-align:center;padding:48px 0 64px;position:relative;z-index:1}
 .eyebrow{font-size:10px;letter-spacing:5px;color:var(--mid);text-transform:uppercase;margin-bottom:16px}
 .eyebrow::before,.eyebrow::after{content:'—';margin:0 8px;opacity:.4}
 .top-title{
@@ -112,9 +135,8 @@ header{
 .start-btn:hover::after{opacity:1}
 
 /* ── THERAPY ── */
-#therapy{padding:48px 0 64px;z-index:1}
+#therapy{padding:40px 0 56px;z-index:1}
 .section-step{font-size:.68rem;letter-spacing:4px;color:var(--mid);text-align:center;margin-bottom:6px;text-transform:uppercase}
-.section-eyebrow{font-size:10px;letter-spacing:5px;color:var(--mid);text-transform:uppercase;margin-bottom:14px;text-align:center;width:100%}
 .therapy-title{
   font-family:'Cormorant Garamond',serif;
   font-size:clamp(1.35rem,5.5vw,1.85rem);font-weight:600;
@@ -122,51 +144,52 @@ header{
 }
 .therapy-sub{font-size:.82rem;color:var(--mid);text-align:center;line-height:1.95;margin-bottom:30px}
 
-/* 12色 4×3グリッド */
+/* 12色 4×3グリッド - ① バイアス対策：選択前はグレー枠で統一 */
 .color-grid{
   display:grid;grid-template-columns:repeat(4,1fr);
   gap:10px;width:100%;margin-bottom:6px;
 }
 .color-pick{
   display:flex;flex-direction:column;align-items:center;gap:8px;
-  cursor:pointer;background:white;border:2px solid var(--line);
+  cursor:pointer;background:white;
+  border:2px solid var(--line); /* 全部同じグレー枠で統一 */
   border-radius:16px;padding:16px 8px;
   transition:all .22s ease;position:relative;overflow:hidden;
 }
-.color-pick::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s;background:rgba(200,120,144,.06)}
-.color-pick:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.09);border-color:#D4B8C0}
-.color-pick:hover::after{opacity:1}
-.color-pick.selected{border-color:#B890A8;transform:scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.color-pick:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.09)}
+.color-pick.selected{
+  border-color:#B890A8;transform:scale(1.05);
+  box-shadow:0 8px 24px rgba(0,0,0,.1);
+  background:rgba(200,120,144,.04);
+}
 .cp-circle{
   width:42px;height:42px;border-radius:50%;
   border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,.16);transition:transform .2s;
 }
-/* 白だけ縁をグレーに */
 .cp-circle.is-white{border-color:#DDD}
 .color-pick:hover .cp-circle{transform:scale(1.1)}
 .cp-name{font-size:.72rem;color:var(--text);text-align:center;font-weight:500;line-height:1.3}
 
 /* ── QUIZ ── */
-#quiz{padding:36px 0 56px;z-index:1}
-.progress-wrap{width:100%;margin-bottom:28px}
+#quiz{padding:36px 0 48px;z-index:1}
+.progress-wrap{width:100%;margin-bottom:24px}
 .p-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
 .p-label{font-size:.66rem;letter-spacing:3px;color:var(--mid);text-transform:uppercase}
 .p-frac{font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--mid)}
 .p-track{width:100%;height:1px;background:var(--line);position:relative}
 .p-fill{position:absolute;top:0;left:0;height:1px;background:linear-gradient(90deg,#C87890,#9080C8);transition:width .6s cubic-bezier(.16,1,.3,1)}
 .p-fill::after{content:'';position:absolute;right:0;top:50%;transform:translate(50%,-50%);width:7px;height:7px;border-radius:50%;background:#9080C8}
-.therapy-indicator{display:flex;align-items:center;gap:8px;margin-bottom:20px}
-.ti-dot{width:10px;height:10px;border-radius:50%;border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.ti-label{font-size:.71rem;color:var(--mid);letter-spacing:.5px}
 .q-accent-bar{width:44px;height:4px;border-radius:2px;margin:0 auto 17px;transition:background .4s}
 .q-text{
   font-family:'Cormorant Garamond',serif;
   font-size:clamp(1.2rem,4.8vw,1.55rem);font-weight:600;
   text-align:center;line-height:1.6;margin-bottom:24px;
 }
-.choices{display:flex;flex-direction:column;gap:12px;width:100%}
+.choices{display:flex;flex-direction:column;gap:12px;width:100%;margin-bottom:20px}
 .choice-card{
-  width:100%;background:white;border:1.5px solid var(--line);border-radius:12px;
+  width:100%;background:white;
+  border:1.5px solid var(--line); /* ① 全部同じグレー枠で統一 */
+  border-radius:12px;
   padding:19px 20px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .2s;
 }
 .choice-card:hover{border-color:#C8A8B8;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.07)}
@@ -175,14 +198,28 @@ header{
   background:linear-gradient(135deg,rgba(200,120,144,.05),rgba(144,128,200,.05));
   transform:scale(1.012);box-shadow:0 6px 20px rgba(0,0,0,.08);
 }
-.choice-color{flex-shrink:0;width:40px;height:40px;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .2s}
+.choice-color{
+  flex-shrink:0;width:40px;height:40px;border-radius:50%;
+  border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .2s;
+}
 .choice-card:hover .choice-color{transform:scale(1.1)}
 .choice-main{font-size:.91rem;font-weight:500;line-height:1.5;color:var(--text);flex:1}
 .choice-check{flex-shrink:0;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.65rem;color:transparent;transition:all .2s}
 .choice-card.selected .choice-check{background:linear-gradient(135deg,#C87890,#9080C8);border-color:transparent;color:white}
 
+/* ③ 戻るボタン */
+.back-btn{
+  display:flex;align-items:center;gap:6px;
+  background:none;border:1.5px solid var(--line);border-radius:50px;
+  padding:10px 22px;font-family:'Noto Sans JP',sans-serif;
+  font-size:.75rem;color:var(--mid);cursor:pointer;
+  transition:all .2s;margin:0 auto;
+}
+.back-btn:hover{border-color:#C8A8B8;color:var(--text)}
+.back-btn::before{content:'←';font-size:.8rem}
+
 /* ── RESULT ── */
-#result{padding:44px 0 72px;z-index:1}
+#result{padding:44px 0 64px;z-index:1}
 .r-step-label{font-size:.67rem;letter-spacing:4px;text-transform:uppercase;color:var(--mid);text-align:center;margin-bottom:7px}
 .r-main-title{
   font-family:'Cormorant Garamond',serif;
@@ -208,14 +245,9 @@ header{
 .ych-color-name{font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,6.5vw,2.1rem);font-weight:600;margin-bottom:3px}
 .ych-color-en{font-size:.7rem;letter-spacing:4px;color:var(--mid);margin-bottom:10px;text-transform:uppercase}
 .ych-message{font-size:.84rem;color:#777;line-height:1.95}
-
 .r-section{margin-bottom:16px;width:100%}
 .r-section-title{font-size:.63rem;letter-spacing:4px;text-transform:uppercase;color:var(--mid);margin-bottom:11px;padding-bottom:7px;border-bottom:1px solid var(--line)}
-.r-two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .r-mini-card{background:white;border-radius:13px;padding:16px 14px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
-.r-mini-label{font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--mid);margin-bottom:8px}
-.r-mini-val{font-size:.88rem;font-weight:500;line-height:1.5}
-.r-mini-sub{font-size:.78rem;color:#888;margin-top:2px}
 .r-swatch-row{display:flex;gap:12px;align-items:center}
 .r-swatch-item{display:flex;flex-direction:column;align-items:center;gap:5px}
 .r-swatch{width:46px;height:46px;border-radius:50%;border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,.13);transition:transform .2s;cursor:default}
@@ -223,22 +255,11 @@ header{
 .r-swatch-name{font-size:.65rem;color:var(--mid);text-align:center}
 .r-desc{font-size:.86rem;color:#666;line-height:2;background:white;padding:18px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 
-/* NEXT STEP / CTA */
+/* NEXT STEP CTA */
 .next-step-box{border:1.5px solid var(--line);border-radius:16px;padding:24px 20px;background:white;width:100%}
 .next-step-pre{font-size:.63rem;letter-spacing:4px;text-transform:uppercase;color:var(--mid);margin-bottom:9px}
 .next-step-heading{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;margin-bottom:9px}
 .next-step-txt{font-size:.84rem;color:#666;line-height:1.95;margin-bottom:16px}
-.cta-line-btn{
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  width:100%;padding:16px 0;border:none;border-radius:8px;
-  background:#06C755;color:white;
-  font-family:'Noto Sans JP',sans-serif;font-size:.92rem;font-weight:500;
-  letter-spacing:1px;cursor:pointer;text-decoration:none;
-  transition:transform .2s,opacity .2s;margin-bottom:10px;
-}
-.cta-line-btn:hover{transform:translateY(-2px);opacity:.9}
-.cta-line-icon{width:22px;height:22px;background:white;border-radius:5px;display:flex;align-items:center;justify-content:center}
-.cta-line-icon svg{width:16px;height:16px}
 
 .retry-link{
   display:inline-block;margin-top:18px;font-size:.76rem;color:var(--mid);
@@ -250,20 +271,13 @@ header{
 /* ── FOOTER ── */
 footer{
   width:100%;border-top:1px solid var(--line);
-  padding:28px 24px;text-align:center;
-  display:flex;flex-direction:column;align-items:center;gap:14px;
+  padding:20px 24px 90px; /* SNSバー分の余白 */
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
   background:var(--cream);
 }
 .footer-logo{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;letter-spacing:3px;color:var(--text)}
 .footer-logo span{color:#C87890}
-.footer-sns{display:flex;gap:14px;justify-content:center}
-.footer-sns a{
-  display:flex;align-items:center;gap:6px;
-  font-size:.76rem;color:var(--mid);text-decoration:none;
-  border:1px solid var(--line);border-radius:50px;padding:6px 16px;
-  background:white;transition:all .2s;
-}
-.footer-sns a:hover{border-color:#C87890;color:#C87890}
 .footer-copy{font-size:.68rem;color:var(--mid);letter-spacing:1px}
 </style>
 </head>
@@ -272,22 +286,27 @@ footer{
 <!-- ── HEADER ── -->
 <header>
   <a class="header-logo" href="#">sotto<span>.</span></a>
-  <div class="header-sns">
-    <a href="https://lin.ee/sgtZGW3" target="_blank" title="公式LINE" aria-label="LINE">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.105.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
-    </a>
-    <a href="https://www.instagram.com/ayu_personalcolor" target="_blank" title="Instagram" aria-label="Instagram">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-    </a>
-  </div>
 </header>
 
-<!-- ── BLOBS (fixed bg decoration) ── -->
-<div class="blob" id="bgBlob1" style="width:280px;height:280px;background:#F4B8C8;top:5%;right:-8%;animation:drift 9s ease-in-out infinite"></div>
-<div class="blob" id="bgBlob2" style="width:220px;height:220px;background:#F0D0A0;top:40%;left:-6%;animation:drift 11s ease-in-out infinite reverse"></div>
-<div class="blob" id="bgBlob3" style="width:180px;height:180px;background:#C0C8F0;top:70%;right:-5%;animation:drift 13s ease-in-out infinite 2s"></div>
+<!-- ── FLOATING SNS BAR (② 常に画面下に表示) ── -->
+<div class="sns-bar">
+  <a href="https://lin.ee/sgtZGW3" target="_blank" class="sns-btn line">
+    <svg viewBox="0 0 24 24" fill="white"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.105.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+    公式LINEで予約
+  </a>
+  <a href="https://www.instagram.com/ayu_personalcolor" target="_blank" class="sns-btn insta">
+    <svg viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+    メニューを見る
+  </a>
+</div>
+
+<!-- ── BLOBS ── -->
+<div class="blob" style="width:280px;height:280px;background:#F4B8C8;top:5%;right:-8%;animation:drift 9s ease-in-out infinite"></div>
+<div class="blob" style="width:220px;height:220px;background:#F0D0A0;top:40%;left:-6%;animation:drift 11s ease-in-out infinite reverse"></div>
+<div class="blob" style="width:180px;height:180px;background:#C0C8F0;top:70%;right:-5%;animation:drift 13s ease-in-out infinite 2s"></div>
 
 <div class="main-wrap">
+
   <!-- ── TOP ── -->
   <div class="screen active" id="top">
     <div class="eyebrow">Color Diagnosis</div>
@@ -316,6 +335,8 @@ footer{
     <div class="therapy-title" style="margin-top:12px">あなたの「好きな色」は<br>どれですか？</div>
     <p class="therapy-sub">直感で1色だけ選んでください。</p>
     <div class="color-grid" id="colorGrid"></div>
+    <!-- ③ 戻るボタン -->
+    <button class="back-btn" style="margin-top:24px" onclick="show('top')">トップに戻る</button>
   </div>
 
   <!-- ── STEP 2: QUIZ ── -->
@@ -330,6 +351,8 @@ footer{
     <div class="q-accent-bar" id="qBar"></div>
     <div class="q-text" id="qText"></div>
     <div class="choices" id="choices"></div>
+    <!-- ③ 戻るボタン -->
+    <button class="back-btn" id="backBtn" onclick="goBack()">前の質問に戻る</button>
   </div>
 
   <!-- ── RESULT ── -->
@@ -337,21 +360,11 @@ footer{
     <div id="rInner" style="width:100%"></div>
   </div>
 
-</div><!-- /main-wrap -->
+</div>
 
 <!-- ── FOOTER ── -->
 <footer>
   <div class="footer-logo">sotto<span>.</span></div>
-  <div class="footer-sns">
-    <a href="https://lin.ee/sgtZGW3" target="_blank">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.105.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
-      公式LINE
-    </a>
-    <a href="https://www.instagram.com/ayu_personalcolor" target="_blank">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-      @ayu_personalcolor
-    </a>
-  </div>
   <div class="footer-copy">© sotto. All rights reserved.</div>
 </footer>
 
@@ -359,21 +372,20 @@ footer{
 
 // ===== 12色 =====
 const therapyColors = [
-  {id:'red',      color:'#E05050', name:'赤',    keyword:'情熱・行動力',    plus:'積極的、パワフル',       minus:'短気、怒りっぽい',        scores:{sp:1,su:0,au:1,wi:2}},
-  {id:'pink',     color:'#F0A0B8', name:'ピンク', keyword:'やさしさ・愛情', plus:'優しい、愛情豊か',       minus:'優柔不断、自己犠牲',      scores:{sp:1,su:2,au:0,wi:0}},
-  {id:'orange',   color:'#F0A050', name:'オレンジ',keyword:'陽気・社交性',  plus:'プラス思考、社交的',     minus:'大雑把、寂しがりや',      scores:{sp:2,su:0,au:2,wi:0}},
-  {id:'yellow',   color:'#F5D050', name:'黄色',  keyword:'明るさ・好奇心',  plus:'意欲的、好奇心旺盛',     minus:'わがまま、自分勝手',      scores:{sp:2,su:1,au:1,wi:0}},
-  {id:'green',    color:'#60B868', name:'緑',    keyword:'安定・癒し',      plus:'おだやか、誠実',         minus:'受け身、気を遣いすぎる',  scores:{sp:1,su:1,au:2,wi:0}},
-  {id:'lightblue',color:'#80C8E8', name:'水色',  keyword:'自由・穏やかさ',  plus:'創造力がある、直感的',   minus:'寂しがりや、優柔不断',    scores:{sp:0,su:3,au:0,wi:1}},
-  {id:'blue',     color:'#4878C0', name:'青',    keyword:'冷静・誠実',      plus:'思慮深い、知性的',       minus:'考えすぎる、悲観的',      scores:{sp:0,su:1,au:0,wi:3}},
-  {id:'purple',   color:'#9060C0', name:'紫',    keyword:'直感・神秘',      plus:'個性的、美的感性',       minus:'はにかみや、自意識過剰',  scores:{sp:0,su:2,au:0,wi:2}},
-  {id:'brown',    color:'#9A6840', name:'茶色',  keyword:'安心・堅実',      plus:'正直、努力家',           minus:'保守的、自己表現が苦手',  scores:{sp:0,su:0,au:3,wi:1}},
-  {id:'white',    color:'#F0EEE8', name:'白',    keyword:'純粋・きれい好き',plus:'純粋、きれい好き',       minus:'潔癖症、完全主義',        scores:{sp:1,su:2,au:0,wi:1}, isWhite:true},
+  {id:'red',      color:'#E05050', name:'赤',     keyword:'情熱・行動力',    plus:'積極的、パワフル',       minus:'短気、怒りっぽい',        scores:{sp:1,su:0,au:1,wi:2}},
+  {id:'pink',     color:'#F0A0B8', name:'ピンク', keyword:'やさしさ・愛情',  plus:'優しい、愛情豊か',       minus:'優柔不断、自己犠牲',      scores:{sp:1,su:2,au:0,wi:0}},
+  {id:'orange',   color:'#F0A050', name:'オレンジ',keyword:'陽気・社交性',   plus:'プラス思考、社交的',     minus:'大雑把、寂しがりや',      scores:{sp:2,su:0,au:2,wi:0}},
+  {id:'yellow',   color:'#F5D050', name:'黄色',   keyword:'明るさ・好奇心',  plus:'意欲的、好奇心旺盛',     minus:'わがまま、自分勝手',      scores:{sp:2,su:1,au:1,wi:0}},
+  {id:'green',    color:'#60B868', name:'緑',     keyword:'安定・癒し',      plus:'おだやか、誠実',         minus:'受け身、気を遣いすぎる',  scores:{sp:1,su:1,au:2,wi:0}},
+  {id:'lightblue',color:'#80C8E8', name:'水色',   keyword:'自由・穏やかさ',  plus:'創造力がある、直感的',   minus:'寂しがりや、優柔不断',    scores:{sp:0,su:3,au:0,wi:1}},
+  {id:'blue',     color:'#4878C0', name:'青',     keyword:'冷静・誠実',      plus:'思慮深い、知性的',       minus:'考えすぎる、悲観的',      scores:{sp:0,su:1,au:0,wi:3}},
+  {id:'purple',   color:'#9060C0', name:'紫',     keyword:'直感・神秘',      plus:'個性的、美的感性',       minus:'はにかみや、自意識過剰',  scores:{sp:0,su:2,au:0,wi:2}},
+  {id:'brown',    color:'#9A6840', name:'茶色',   keyword:'安心・堅実',      plus:'正直、努力家',           minus:'保守的、自己表現が苦手',  scores:{sp:0,su:0,au:3,wi:1}},
+  {id:'white',    color:'#F0EEE8', name:'白',     keyword:'純粋・きれい好き',plus:'純粋、きれい好き',       minus:'潔癖症、完全主義',        scores:{sp:1,su:2,au:0,wi:1}, isWhite:true},
   {id:'gray',     color:'#AAAAAA', name:'グレー', keyword:'冷静・バランス',  plus:'穏やか、落ち着いている', minus:'悩む、自信がない',        scores:{sp:0,su:1,au:1,wi:2}},
-  {id:'black',    color:'#2A2A2A', name:'黒',    keyword:'意志・洗練',      plus:'個性的、自信がある',     minus:'頑固、閉鎖的',            scores:{sp:0,su:0,au:1,wi:3}},
+  {id:'black',    color:'#2A2A2A', name:'黒',     keyword:'意志・洗練',      plus:'個性的、自信がある',     minus:'頑固、閉鎖的',            scores:{sp:0,su:0,au:1,wi:3}},
 ];
 
-// ===== PC QUESTIONS =====
 const choiceColors=[
   ['#F4C0C4','#F0D0A0'],['#88AADE','#F4C89A'],['#CC5588','#E09050'],
   ['#B0A8C8','#FF9955'],['#777890','#C8A870'],['#F0C8D8','#D8C0A8'],
@@ -381,6 +393,7 @@ const choiceColors=[
   ['#BBBBCC','#334488'],
 ];
 const accentColors=['#E8A0B0','#88AADE','#CC7788','#A090C0','#8888AA','#D0A8B8','#998888','#E8A8C0','#C8A8C8','#8899BB'];
+
 const questions=[
   {text:"あなたの肌の色は、どちらに近い？",choices:[{main:"ピンク系・赤みがかった肌",scores:{sp:0,su:2,au:0,wi:2}},{main:"イエロー系・黄みがかった肌",scores:{sp:2,su:0,au:2,wi:0}}]},
   {text:"「青い服が似合うね」と言われたことがある？",choices:[{main:"はい、言われたことがある",scores:{sp:0,su:2,au:0,wi:2}},{main:"あまりない・よく分からない",scores:{sp:2,su:0,au:2,wi:0}}]},
@@ -394,90 +407,85 @@ const questions=[
   {text:"ノーメイクで黒っぽいトップスを着ると？",choices:[{main:"顔が色に負けて暗く・重たく見える",scores:{sp:2,su:2,au:1,wi:0}},{main:"目元が引き立ち、顔が映えて見える",scores:{sp:0,su:0,au:0,wi:4}}]},
 ];
 
-// ===== SEASONS =====
 const seasons={
   spring:{
     name:"Spring",nameJa:"スプリング",base:"イエローベース",
-    accentColor:"#C86830",btnColor:"#B05828",
-    blobA:"rgba(255,185,100,.38)",blobB:"rgba(255,160,130,.28)",
+    accentColor:"#C86830",
     desc:"明るくクリアな暖色系があなたの魅力を引き出します。春の花のような透き通った色が顔まわりを華やかに輝かせます。",
     standard:[{c:"#F5DEB3",n:"アイボリー"},{c:"#DEB887",n:"キャメル"},{c:"#F4A460",n:"サンドベージュ"}],
     resultMap:{
-      red:      {color:"#FF7055",name:"コーラルレッド",      en:"Coral Red"},
-      pink:     {color:"#FFB090",name:"ピーチピンク",        en:"Peach Pink"},
-      orange:   {color:"#FF9933",name:"ビタミンオレンジ",    en:"Vitamin Orange"},
-      yellow:   {color:"#FFD555",name:"サンシャインイエロー",en:"Sunshine Yellow"},
-      green:    {color:"#AADD55",name:"レタスグリーン",      en:"Lettuce Green"},
-      lightblue:{color:"#77CCEE",name:"クリアスカイ",        en:"Clear Sky"},
-      blue:     {color:"#88BBEE",name:"キャンディーブルー",  en:"Candy Blue"},
-      purple:   {color:"#CC99EE",name:"ライトバイオレット",  en:"Light Violet"},
-      brown:    {color:"#D4A870",name:"ウォームキャメル",    en:"Warm Camel"},
-      white:    {color:"#FFF8EE",name:"クリームホワイト",    en:"Cream White"},
-      gray:     {color:"#D4C8B8",name:"ウォームグレージュ",  en:"Warm Greige"},
-      black:    {color:"#C86830",name:"コーラルブラウン",    en:"Coral Brown"},
+      red:{color:"#FF7055",name:"コーラルレッド",en:"Coral Red"},
+      pink:{color:"#FFB090",name:"ピーチピンク",en:"Peach Pink"},
+      orange:{color:"#FF9933",name:"ビタミンオレンジ",en:"Vitamin Orange"},
+      yellow:{color:"#FFD555",name:"サンシャインイエロー",en:"Sunshine Yellow"},
+      green:{color:"#AADD55",name:"レタスグリーン",en:"Lettuce Green"},
+      lightblue:{color:"#77CCEE",name:"クリアスカイ",en:"Clear Sky"},
+      blue:{color:"#88BBEE",name:"キャンディーブルー",en:"Candy Blue"},
+      purple:{color:"#CC99EE",name:"ライトバイオレット",en:"Light Violet"},
+      brown:{color:"#D4A870",name:"ウォームキャメル",en:"Warm Camel"},
+      white:{color:"#FFF8EE",name:"クリームホワイト",en:"Cream White"},
+      gray:{color:"#D4C8B8",name:"ウォームグレージュ",en:"Warm Greige"},
+      black:{color:"#C86830",name:"コーラルブラウン",en:"Coral Brown"},
     }
   },
   summer:{
     name:"Summer",nameJa:"サマー",base:"ブルーベース",
-    accentColor:"#6050A8",btnColor:"#504898",
-    blobA:"rgba(185,165,220,.38)",blobB:"rgba(130,170,220,.28)",
+    accentColor:"#6050A8",
     desc:"やわらかくスモーキーな青み系カラーが似合います。霧がかかったような上品なトーンがあなたのやさしい雰囲気にぴったりです。",
     standard:[{c:"#D8D8E8",n:"ソフトホワイト"},{c:"#B0B8C8",n:"ライトグレー"},{c:"#C8A8B8",n:"モーブベージュ"}],
     resultMap:{
-      red:      {color:"#E08898",name:"ダスティローズ",      en:"Dusty Rose"},
-      pink:     {color:"#F0A8C8",name:"スモーキーピンク",    en:"Smoky Pink"},
-      orange:   {color:"#F0C0A0",name:"ソフトサーモン",      en:"Soft Salmon"},
-      yellow:   {color:"#F8F0B8",name:"レモンクリーム",      en:"Lemon Cream"},
-      green:    {color:"#A8C8A0",name:"セージグリーン",      en:"Sage Green"},
-      lightblue:{color:"#99CCDD",name:"ミストブルー",        en:"Mist Blue"},
-      blue:     {color:"#90C0E0",name:"サックスブルー",      en:"Saxe Blue"},
-      purple:   {color:"#C0A8D8",name:"ラベンダー",          en:"Lavender"},
-      brown:    {color:"#C0B0A8",name:"グレイッシュベージュ",en:"Grayish Beige"},
-      white:    {color:"#F0EEEE",name:"スノーホワイト",      en:"Snow White"},
-      gray:     {color:"#B8B8C8",name:"ブルーグレー",        en:"Blue Gray"},
-      black:    {color:"#6050A8",name:"ソフトネイビー",      en:"Soft Navy"},
+      red:{color:"#E08898",name:"ダスティローズ",en:"Dusty Rose"},
+      pink:{color:"#F0A8C8",name:"スモーキーピンク",en:"Smoky Pink"},
+      orange:{color:"#F0C0A0",name:"ソフトサーモン",en:"Soft Salmon"},
+      yellow:{color:"#F8F0B8",name:"レモンクリーム",en:"Lemon Cream"},
+      green:{color:"#A8C8A0",name:"セージグリーン",en:"Sage Green"},
+      lightblue:{color:"#99CCDD",name:"ミストブルー",en:"Mist Blue"},
+      blue:{color:"#90C0E0",name:"サックスブルー",en:"Saxe Blue"},
+      purple:{color:"#C0A8D8",name:"ラベンダー",en:"Lavender"},
+      brown:{color:"#C0B0A8",name:"グレイッシュベージュ",en:"Grayish Beige"},
+      white:{color:"#F0EEEE",name:"スノーホワイト",en:"Snow White"},
+      gray:{color:"#B8B8C8",name:"ブルーグレー",en:"Blue Gray"},
+      black:{color:"#6050A8",name:"ソフトネイビー",en:"Soft Navy"},
     }
   },
   autumn:{
     name:"Autumn",nameJa:"オータム",base:"イエローベース",
-    accentColor:"#8A5020",btnColor:"#7A4018",
-    blobA:"rgba(196,104,64,.38)",blobB:"rgba(180,148,60,.28)",
+    accentColor:"#8A5020",
     desc:"深みのある温かいアースカラーが似合います。紅葉や大地を連想させるこっくりした色が、落ち着いた大人の魅力を引き出します。",
     standard:[{c:"#C8A870",n:"キャメル"},{c:"#8B7355",n:"ブラウン"},{c:"#9A8840",n:"オリーブ"}],
     resultMap:{
-      red:      {color:"#CC4828",name:"テラコッタレッド",    en:"Terracotta Red"},
-      pink:     {color:"#D48870",name:"サーモンピンク",      en:"Salmon Pink"},
-      orange:   {color:"#D47820",name:"バーントオレンジ",    en:"Burnt Orange"},
-      yellow:   {color:"#C8A010",name:"マスタード",          en:"Mustard"},
-      green:    {color:"#708838",name:"カーキグリーン",      en:"Khaki Green"},
-      lightblue:{color:"#60A0A8",name:"ティールグリーン",    en:"Teal Green"},
-      blue:     {color:"#508898",name:"スレートブルー",      en:"Slate Blue"},
-      purple:   {color:"#885888",name:"ブラムパープル",      en:"Plum Purple"},
-      brown:    {color:"#9A6030",name:"チョコレートブラウン",en:"Chocolate Brown"},
-      white:    {color:"#F8F0DC",name:"アイボリー",          en:"Ivory"},
-      gray:     {color:"#9A9080",name:"ウォームグレー",      en:"Warm Gray"},
-      black:    {color:"#483020",name:"ダークブラウン",      en:"Dark Brown"},
+      red:{color:"#CC4828",name:"テラコッタレッド",en:"Terracotta Red"},
+      pink:{color:"#D48870",name:"サーモンピンク",en:"Salmon Pink"},
+      orange:{color:"#D47820",name:"バーントオレンジ",en:"Burnt Orange"},
+      yellow:{color:"#C8A010",name:"マスタード",en:"Mustard"},
+      green:{color:"#708838",name:"カーキグリーン",en:"Khaki Green"},
+      lightblue:{color:"#60A0A8",name:"ティールグリーン",en:"Teal Green"},
+      blue:{color:"#508898",name:"スレートブルー",en:"Slate Blue"},
+      purple:{color:"#885888",name:"ブラムパープル",en:"Plum Purple"},
+      brown:{color:"#9A6030",name:"チョコレートブラウン",en:"Chocolate Brown"},
+      white:{color:"#F8F0DC",name:"アイボリー",en:"Ivory"},
+      gray:{color:"#9A9080",name:"ウォームグレー",en:"Warm Gray"},
+      black:{color:"#483020",name:"ダークブラウン",en:"Dark Brown"},
     }
   },
   winter:{
     name:"Winter",nameJa:"ウィンター",base:"ブルーベース",
-    accentColor:"#2A2080",btnColor:"#201878",
-    blobA:"rgba(100,80,180,.36)",blobB:"rgba(60,100,180,.28)",
+    accentColor:"#2A2080",
     desc:"はっきりとしたクールカラーが似合います。コントラストのある鮮やかな色があなたの洗練された存在感を際立てます。",
     standard:[{c:"#F0F0F5",n:"ピュアホワイト"},{c:"#1C1C2E",n:"ブラック"},{c:"#1A237E",n:"ネイビー"}],
     resultMap:{
-      red:      {color:"#990040",name:"バーガンディ",        en:"Burgundy"},
-      pink:     {color:"#E83090",name:"フューシャピンク",    en:"Fuchsia Pink"},
-      orange:   {color:"#CC5500",name:"バーントシエナ",      en:"Burnt Sienna"},
-      yellow:   {color:"#F0E030",name:"レモンイエロー",      en:"Lemon Yellow"},
-      green:    {color:"#208840",name:"エメラルドグリーン",  en:"Emerald Green"},
-      lightblue:{color:"#4499CC",name:"アイスブルー",        en:"Ice Blue"},
-      blue:     {color:"#1840AA",name:"ロイヤルブルー",      en:"Royal Blue"},
-      purple:   {color:"#6610CC",name:"ロイヤルパープル",    en:"Royal Purple"},
-      brown:    {color:"#603820",name:"ダークチョコ",        en:"Dark Chocolate"},
-      white:    {color:"#F0F0FF",name:"アイシーホワイト",    en:"Icy White"},
-      gray:     {color:"#8888AA",name:"クールグレー",        en:"Cool Gray"},
-      black:    {color:"#101020",name:"ジェットブラック",    en:"Jet Black"},
+      red:{color:"#990040",name:"バーガンディ",en:"Burgundy"},
+      pink:{color:"#E83090",name:"フューシャピンク",en:"Fuchsia Pink"},
+      orange:{color:"#CC5500",name:"バーントシエナ",en:"Burnt Sienna"},
+      yellow:{color:"#F0E030",name:"レモンイエロー",en:"Lemon Yellow"},
+      green:{color:"#208840",name:"エメラルドグリーン",en:"Emerald Green"},
+      lightblue:{color:"#4499CC",name:"アイスブルー",en:"Ice Blue"},
+      blue:{color:"#1840AA",name:"ロイヤルブルー",en:"Royal Blue"},
+      purple:{color:"#6610CC",name:"ロイヤルパープル",en:"Royal Purple"},
+      brown:{color:"#603820",name:"ダークチョコ",en:"Dark Chocolate"},
+      white:{color:"#F0F0FF",name:"アイシーホワイト",en:"Icy White"},
+      gray:{color:"#8888AA",name:"クールグレー",en:"Cool Gray"},
+      black:{color:"#101020",name:"ジェットブラック",en:"Jet Black"},
     }
   }
 };
@@ -511,6 +519,8 @@ function renderQ(){
   document.getElementById('pFrac').textContent=`${cur+1} / ${questions.length}`;
   document.getElementById('qBar').style.background=accentColors[cur];
   document.getElementById('qText').textContent=q.text;
+  // ③ 戻るボタンのテキスト切り替え
+  document.getElementById('backBtn').textContent = cur===0 ? '← 色選びに戻る' : '← 前の質問に戻る';
   const sel=answers[cur];
   document.getElementById('choices').innerHTML=q.choices.map((c,i)=>`
     <div class="choice-card ${sel===i?'selected':''}" onclick="pick(${i})">
@@ -533,6 +543,17 @@ function pick(idx){
   },280);
 }
 
+// ③ 戻る処理
+function goBack(){
+  if(cur===0){
+    show('therapy');
+  } else {
+    cur--;
+    const el=document.getElementById('quiz');
+    el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+    renderQ();
+  }
+}
 // ===== RESULT =====
 function showResult(){
   const s={spring:0,summer:0,autumn:0,winter:0};
@@ -565,7 +586,6 @@ function showResult(){
       </div>
     </div>
 
-    <!-- パーソナルカラー -->
     <div class="r-section">
       <div class="r-section-title">外見の診断 — Personal Color</div>
       <div class="r-mini-card" style="margin-bottom:12px;">
@@ -573,7 +593,7 @@ function showResult(){
           <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:${season.accentColor};">${season.nameJa}</div>
           <div style="font-size:.72rem;color:var(--mid);letter-spacing:2px;">${season.base}</div>
         </div>
-        <div class="r-desc" style="box-shadow:none;padding:0;background:transparent;">${season.desc}</div>
+        <div style="font-size:.86rem;color:#666;line-height:2;">${season.desc}</div>
       </div>
       <div class="r-section-title" style="margin-top:4px;">定番色 — Standard Colors</div>
       <div class="r-swatch-row">
@@ -586,7 +606,6 @@ function showResult(){
       </div>
     </div>
 
-    <!-- カラーセラピー開示 -->
     <div class="r-section">
       <div class="r-section-title">内面の診断 — Color Therapy</div>
       <div class="r-mini-card">
@@ -594,7 +613,7 @@ function showResult(){
           <div style="width:48px;height:48px;border-radius:50%;background:${tc.color};border:3px solid white;box-shadow:0 3px 10px rgba(0,0,0,.15);flex-shrink:0;"></div>
           <div>
             <div style="font-size:.68rem;letter-spacing:2px;color:var(--mid);margin-bottom:3px;">好きな色</div>
-            <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:${['#F0EEE8','#AAAAAA'].includes(tc.color)?'#888':tc.color};">${tc.name}</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;">${tc.name}</div>
             <div style="font-size:.75rem;color:var(--mid);">${tc.keyword}</div>
           </div>
         </div>
@@ -616,24 +635,72 @@ function showResult(){
       </div>
     </div>
 
+    <!-- ときめくInstagram誘導セクション -->
     <div class="r-section">
-      <div class="next-step-box">
-        <div class="next-step-pre">Next Step</div>
-        <div class="next-step-heading">本格診断で、<br>もっと深く知ろう。</div>
-        <div class="next-step-txt">
-          外見と内面、両面からあなたの色をさらに詳しく分析。<br>
-          実際にドレープを当てながら、あなただけのカラーを一緒に見つけます。
-        </div>
-        <a href="https://lin.ee/sgtZGW3" target="_blank" class="cta-line-btn">
-          <div class="cta-line-icon">
-            <svg viewBox="0 0 24 24" fill="#06C755"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.105.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+      <div style="border-radius:20px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.1);background:white;width:100%;">
+
+        <!-- ドレープ写真エリア -->
+        <div style="position:relative;overflow:hidden;">
+          <img src="drape.jpg.jpg" alt="カラードレープ診断" style="width:100%;height:200px;object-fit:cover;object-position:center top;display:block;">
+          <div style="position:absolute;inset:0;background:linear-gradient(to bottom, transparent 40%, rgba(250,247,242,.95) 100%);"></div>
+          <div style="position:absolute;bottom:16px;left:0;right:0;text-align:center;">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:#3A2A30;line-height:1.5;">
+              実際のドレープで、<br>もっと深く知れる。
+            </div>
           </div>
-          公式LINEで本格診断を予約する
-        </a>
-        <a href="https://www.instagram.com/ayu_personalcolor" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 0;border:1.5px solid var(--line);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-size:.85rem;color:var(--mid);text-decoration:none;transition:all .2s;" onmouseover="this.style.borderColor='#C87890';this.style.color='#C87890'" onmouseout="this.style.borderColor='var(--line)';this.style.color='var(--mid)'">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-          @ayu_personalcolor をフォローする
-        </a>
+        </div>
+
+        <div style="padding:14px 22px 6px;text-align:center;">
+          <div style="font-size:.78rem;color:#9A8890;line-height:1.9;">
+            サロンでは何十種類ものカラードレープを<br>実際にあてて、あなたの「本当の色」を導きます。
+          </div>
+        </div>
+
+        <!-- メニュー紹介 -->
+        <div style="padding:20px 22px;">
+          <div style="font-size:.6rem;letter-spacing:4px;color:var(--mid);text-transform:uppercase;margin-bottom:14px;">Menu at sotto.</div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:#FAF7F2;border-radius:10px;">
+              <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#F4B8C8,#E890A8);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1rem;">🎨</div>
+              <div>
+                <div style="font-size:.82rem;font-weight:500;color:var(--text);">パーソナルカラー診断</div>
+                <div style="font-size:.72rem;color:var(--mid);">16タイプで徹底分析</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:#FAF7F2;border-radius:10px;">
+              <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#C8D8F4,#A8B8E0);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1rem;">✨</div>
+              <div>
+                <div style="font-size:.82rem;font-weight:500;color:var(--text);">骨格診断・顔タイプ診断</div>
+                <div style="font-size:.72rem;color:var(--mid);">似合うシルエット＆テイストを分析</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:#FAF7F2;border-radius:10px;">
+              <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#D4C8F0,#B8A8E0);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1rem;">💄</div>
+              <div>
+                <div style="font-size:.82rem;font-weight:500;color:var(--text);">メイクレッスン</div>
+                <div style="font-size:.72rem;color:var(--mid);">似合うメイクをマンツーマンで</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instagramへ誘導 -->
+          <a href="https://www.instagram.com/ayu_personalcolor" target="_blank"
+            style="display:flex;align-items:center;justify-content:space-between;
+            padding:16px 18px;border-radius:12px;text-decoration:none;
+            background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+            margin-bottom:10px;transition:transform .2s;box-shadow:0 4px 16px rgba(200,50,100,.25);"
+            onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+              <div>
+                <div style="color:white;font-size:.88rem;font-weight:500;letter-spacing:.5px;">Instagramでメニューをチェック</div>
+                <div style="color:rgba(255,255,255,.75);font-size:.72rem;">@ayu_personalcolor</div>
+              </div>
+            </div>
+            <div style="color:white;font-size:1.1rem;">→</div>
+          </a>
+
+        </div>
       </div>
     </div>
 
@@ -648,6 +715,10 @@ function show(id){
   const el=document.getElementById(id);
   el.classList.add('active'); void el.offsetWidth;
   window.scrollTo({top:0,behavior:'smooth'});
+  // 結果ページのみSNSバーを表示
+  const snsBar=document.querySelector('.sns-bar');
+  if(id==='result'){snsBar.classList.add('visible');}
+  else{snsBar.classList.remove('visible');}
 }
 function retry(){
   selectedTherapy=null; cur=0; answers=Array(questions.length).fill(null);
