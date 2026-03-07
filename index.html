@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パーソナルカラー × カラーセラピー診断 | sotto.</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* --- 基本スタイル --- */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--cream:#FAF7F2;--text:#1E1A18;--mid:#9A8F88;--line:#E8E0D8}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--cream);color:var(--text);overflow-x:hidden;line-height:1.6}
+header{width:100%;padding:16px 24px;text-align:center;border-bottom:1px solid var(--line);background:rgba(250,247,242,.95);position:sticky;top:0;z-index:100}
+.header-logo{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600;letter-spacing:2px;text-decoration:none;color:var(--text)}
+.header-logo span{color:#C87890}
+
+.main-wrap{width:100%;max-width:500px;margin:0 auto;padding:20px 24px 100px;min-height:80vh}
+.screen{display:none;width:100%;animation:rise .5s ease-out both}
+.screen.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* --- ボタン・共通 --- */
+.btn{display:block;width:100%;padding:18px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;font-size:1rem;text-align:center;transition:.2s;text-decoration:none}
+.btn-dark{background:var(--text);color:white}
+.btn-outline{background:none;border:1px solid var(--line);color:var(--mid);margin-top:20px}
+
+/* --- カラーグリッド --- */
+.color-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.color-pick{background:white;border:2px solid var(--line);border-radius:12px;padding:12px 5px;text-align:center;cursor:pointer}
+.color-pick.selected{border-color:#C87890;background:#FFF0F4}
+.cp-circle{width:35px;height:35px;border-radius:50%;margin:0 auto 8px;border:1px solid #eee}
+
+/* --- クイズ --- */
+.choice-card{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer;display:flex;align-items:center}
+.choice-card.selected{border-color:#C87890;background:#FFF0F4}
+.p-bar{width:100%;height:4px;background:var(--line);margin-bottom:20px;border-radius:2px;overflow:hidden}
+.p-fill{height:100%;background:#C87890;width:0%;transition:width .3s}
+
+/* --- 結果 --- */
+#resultCard{background:white;border-radius:20px;padding:30px 20px;box-shadow:0 10px 30px rgba(0,0,0,0.05);text-align:center}
+.result-colors{display:flex;justify-content:center;align-items:center;margin:25px 0}
+.color-large{width:90px;height:90px;border-radius:50%;border:6px solid white;box-shadow:0 5px 15px rgba(0,0,0,0.1);z-index:2}
+.color-small{width:55px;height:55px;border-radius:50%;border:4px solid white;box-shadow:0 3px 10px rgba(0,0,0,0.1);margin:0 -15px;z-index:1}
+
+.share-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.share-btn{padding:12px;font-size:0.85rem;border-radius:10px;color:white;border:none;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header><a href="#" class="header-logo">sotto<span>.</span></a></header>
+
+<div class="main-wrap">
+  <div class="screen active" id="top">
+    <h1 style="font-family:'Cormorant Garamond';font-size:2.2rem;margin-bottom:20px;text-align:center">Find Your Color</h1>
+    <p style="text-align:center;color:var(--mid);margin-bottom:40px">あなたの「外見」と「内面」を掛け合わせ、<br>本当のパーソナルカラーを導き出します。</p>
+    <button class="btn btn-dark" onclick="showScreen('therapy')">診断をはじめる</button>
+  </div>
+
+  <div class="screen" id="therapy">
+    <h2 style="text-align:center;font-size:1.2rem;margin-bottom:10px">直感で好きな色を1つ選んで</h2>
+    <div class="color-grid" id="therapyGrid"></div>
+  </div>
+
+  <div class="screen" id="quiz">
+    <div class="p-bar"><div class="p-fill" id="pFill"></div></div>
+    <h2 id="qText" style="font-size:1.1rem;margin-bottom:25px;text-align:center"></h2>
+    <div id="choices"></div>
+    <button class="btn btn-outline" onclick="goBack()">前へ戻る</button>
+  </div>
+
+  <div class="screen" id="result">
+    <div id="resultContent"></div>
+    <button class="btn btn-outline" onclick="location.reload()">もう一度診断する</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+// --- データ ---
+const therapyColors = [
+  {id:'red', name:'赤', color:'#E05050'}, {id:'pink', name:'ピンク', color:'#F0A0B8'},
+  {id:'orange', name:'橙', color:'#F0A050'}, {id:'yellow', name:'黄', color:'#F5D050'},
+  {id:'green', name:'緑', color:'#60B868'}, {id:'blue', name:'青', color:'#4878C0'},
+  {id:'purple', name:'紫', color:'#9060C0'}, {id:'white', name:'白', color:'#FFFFFF'}
+];
+
+const questions = [
+  { text: "肌の色味はどちらに近い？", choices: [ {t:"黄みを感じる", s:{sp:2,su:0,au:2,wi:0}}, {t:"青みを感じる", s:{sp:0,su:2,au:0,wi:2}} ] },
+  { text: "日焼けをするとどうなる？", choices: [ {t:"吸収して黒くなる", s:{sp:0,su:0,au:2,wi:1}}, {t:"赤くなってすぐ戻る", s:{sp:2,su:2,au:0,wi:1}} ] },
+  { text: "瞳の色はどちらに近い？", choices: [ {t:"明るい茶色・薄い", s:{sp:2,su:1,au:0,wi:0}}, {t:"黒・濃い茶色", s:{sp:0,su:0,au:1,wi:2}} ] }
+];
+
+const seasons = {
+  spring: { name: "スプリング", color: "#FF9933" },
+  summer: { name: "サマー", color: "#90C0E0" },
+  autumn: { name: "オータム", color: "#9A6030" },
+  winter: { name: "ウィンター", color: "#1840AA" }
+};
+
+// --- 状態 ---
+let selectedTherapy = null;
+let currentQ = 0;
+let scores = { sp:0, su:0, au:0, wi:0 };
+
+// --- ロジック ---
+function init() {
+  const grid = document.getElementById('therapyGrid');
+  therapyColors.forEach(tc => {
+    const div = document.createElement('div');
+    div.className = 'color-pick';
+    div.innerHTML = `<div class="cp-circle" style="background:${tc.color}"></div><div style="font-size:0.7rem">${tc.name}</div>`;
+    div.onclick = () => {
+      selectedTherapy = tc;
+      showScreen('quiz');
+      renderQ();
+    };
+    grid.appendChild(div);
+  });
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderQ() {
+  const q = questions[currentQ];
+  document.getElementById('qText').innerText = q.text;
+  document.getElementById('pFill').style.width = `${((currentQ)/questions.length)*100}%`;
+  
+  const container = document.getElementById('choices');
+  container.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'choice-card';
+    div.innerText = c.t;
+    div.onclick = () => {
+      scores.sp += c.s.sp; scores.su += c.s.su; scores.au += c.s.au; scores.wi += c.s.wi;
+      if(currentQ < questions.length - 1) {
+        currentQ++; renderQ();
+      } else {
+        calcResult();
+      }
+    };
+    container.appendChild(div);
+  });
+}
+
+function calcResult() {
+  const max = Object.entries(scores).sort((a,b) => b[1] - a[1])[0][0];
+  const seasonMap = { sp:'spring', su:'summer', au:'autumn', wi:'winter' };
+  const season = seasons[seasonMap[max]];
+  
+  const resDiv = document.getElementById('resultContent');
+  resDiv.innerHTML = `
+    <div id="resultCard">
+      <p style="font-size:0.8rem; letter-spacing:2px; color:var(--mid)">DIAGNOSIS RESULT</p>
+      <h2 style="font-family:'Cormorant Garamond'; margin:10px 0">${season.name} × ${selectedTherapy.name}</h2>
+      
+      <div class="result-colors">
+        <div class="color-small" style="background:${season.color}"></div>
+        <div class="color-large" style="background:${selectedTherapy.color}"></div>
+        <div class="color-small" style="background:#E8E0D8"></div>
+      </div>
+      
+      <p style="font-size:0.9rem; padding:0 10px">あなたは${season.name}の要素を持ちつつ、内面では${selectedTherapy.name}のエネルギーを求めています。</p>
+    </div>
+
+    <div class="share-grid">
+      <button class="share-btn" style="background:#000" onclick="window.open('https://twitter.com/intent/tweet?text=診断結果は${season.name}でした！')">Xでシェア</button>
+      <button class="share-btn" style="background:#e6683c" onclick="saveImage()">画像を保存</button>
+    </div>
+  `;
+  showScreen('result');
+}
+
+async function saveImage() {
+  const card = document.getElementById('resultCard');
+  const canvas = await html2canvas(card);
+  const link = document.createElement('a');
+  link.href = canvas.toDataURL();
+  link.download = 'result.png';
+  link.click();
+}
+
+function goBack() {
+  if(currentQ > 0) { currentQ--; renderQ(); }
+  else { showScreen('therapy'); }
+}
+
+init();
+</script>
+</body>
+</html>
